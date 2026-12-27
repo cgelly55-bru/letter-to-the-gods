@@ -26,5 +26,59 @@ Solve that, and I&#x27;ll personally nominate you for another Nobel Prize.</p><p
 
 '+c.querySelector('.sig').innerText+'
 
-Letters to the Gods (example letter)';try{if(navigator.share){await navigator.share({title:'Letters to the Gods',text})}else if(navigator.clipboard){await navigator.clipboard.writeText(text);b.textContent='Copied!';setTimeout(()=>b.textContent='Share this letter',1800)}else{b.textContent='Sharing unavailable'}}catch(e){if(e.name!=='AbortError')b.textContent='Sharing unavailable'}}));render()})();
+Letters to the Gods (example letter)';try{if(navigator.share){await navigator.share({title:'Letters to the Gods',text})}else if(navigator.clipboard){await navigator.clipboard.writeText(text);b.textContent='Copied!';setTimeout(()=>b.textContent='Share this letter',1800)}else{b.textContent='Sharing unavailable'}}catch(e){if(e.name!=='AbortError')b.textContent='Sharing unavailable'}}));$('submit').addEventListener('click', async () => {
+  const button = $('submit');
+  const body = $('letter').value.trim();
+  const format = $('length').value === '500'
+    ? 'Quick Note'
+    : 'Open Letter';
+
+  if (body.length < 10 ||
+      body.length > Number($('length').value)) {
+    $('status').textContent = 'Please check your letter length.';
+    return;
+  }
+
+  button.disabled = true;
+  $('status').textContent = 'Submitting your letter...';
+
+  try {
+    const response = await fetch(
+      'https://bivlkhqkmpebxluevaxh.supabase.co/functions/v1/submit-letter',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          recipient,
+          category: $('category').value,
+          format,
+          body,
+          signature: $('signature').value.trim()
+        })
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || 'Submission failed');
+    }
+
+    $('status').textContent =
+      'Your letter has been submitted for review!';
+
+    $('letter').value = '';
+    $('signature').value = '';
+    $('count').textContent = '0';
+
+  } catch (error) {
+    $('status').textContent =
+      'Could not submit: ' + error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+render()})();
 </script></body></html>
