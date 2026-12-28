@@ -46,6 +46,13 @@ Solve that, and I&#x27;ll personally nominate you for another Nobel Prize.</p><p
         },
         body: JSON.stringify({
           recipient,
+          body: JSON.stringify({
+  recipient,
+  category: 'General',
+  format,
+  body,
+  signature: $('signature').value.trim()
+})
           format,
           body,
           signature: $('signature').value.trim()
